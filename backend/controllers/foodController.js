@@ -1,3 +1,4 @@
+const { ownerFilter } = require("../middlewares/auth");
 const FoodRequest = require("../models/FoodRequest");
 
 const createFoodRequest = async (req, res) => {
@@ -25,7 +26,7 @@ const createFoodRequest = async (req, res) => {
 
 const getFoodRequests = async (req, res) => {
   try {
-    const requests = await FoodRequest.find().sort({ createdAt: -1 });
+    const requests = await FoodRequest.find(ownerFilter(req)).sort({ createdAt: -1 });
     res.status(200).json(requests);
   } catch (error) {
     res.status(500).json({ message: error.message });

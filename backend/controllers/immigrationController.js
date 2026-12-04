@@ -1,3 +1,4 @@
+const { ownerFilter } = require("../middlewares/auth");
 const ImmigrationRequest = require("../models/ImmigrationRequest");
 
 const createImmigrationRequest = async (req, res) => {
@@ -24,7 +25,7 @@ const createImmigrationRequest = async (req, res) => {
 
 const getImmigrationRequests = async (req, res) => {
   try {
-    const requests = await ImmigrationRequest.find().sort({ createdAt: -1 });
+    const requests = await ImmigrationRequest.find(ownerFilter(req)).sort({ createdAt: -1 });
     res.status(200).json(requests);
   } catch (error) {
     res.status(500).json({ message: error.message });

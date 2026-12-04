@@ -1,4 +1,11 @@
 const express = require("express");
+const Story = require("../models/Story");
+const {
+  requireAuth,
+  setOwnerFromToken,
+  requireOwnerOrAdmin
+} = require("../middlewares/auth");
+
 const router = express.Router();
 
 const {
@@ -11,12 +18,12 @@ const {
 } = require("../controllers/storyController");
 
 router.get("/", getStories);
-router.post("/", createStory);
+router.post("/", requireAuth, setOwnerFromToken, createStory);
 
-router.put("/:id", updateStory);
-router.put("/:id/like", likeStory);
-router.put("/:id/comment", commentStory);
+router.put("/:id", requireAuth, requireOwnerOrAdmin(Story), updateStory);
+router.put("/:id/like", requireAuth, likeStory);
+router.put("/:id/comment", requireAuth, commentStory);
 
-router.delete("/:id", deleteStory);
+router.delete("/:id", requireAuth, requireOwnerOrAdmin(Story), deleteStory);
 
 module.exports = router;

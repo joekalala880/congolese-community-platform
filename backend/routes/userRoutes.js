@@ -1,7 +1,12 @@
 const express = require("express");
 const User = require("../models/User");
 
+const { requireAuth, requireAdmin } = require("../middlewares/auth");
+
 const router = express.Router();
+
+// Every route here is for admins only.
+router.use(requireAuth, requireAdmin);
 
 router.get("/", async (req, res) => {
   try {

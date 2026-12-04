@@ -2,9 +2,11 @@ const express = require("express");
 const upload = require("../middlewares/upload");
 const cloudinary = require("../config/cloudinary");
 
+const { requireAuth } = require("../middlewares/auth");
+
 const router = express.Router();
 
-router.post("/", (req, res) => {
+router.post("/", requireAuth, (req, res) => {
   upload.single("file")(req, res, function (error) {
     if (error) {
       console.error("UPLOAD ERROR:", error.message);

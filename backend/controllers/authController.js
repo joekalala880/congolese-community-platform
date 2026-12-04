@@ -2,6 +2,12 @@ const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
+const withoutPassword = (user) => {
+  const data = user.toObject();
+  delete data.password;
+  return data;
+};
+
 // REGISTER
 const registerUser = async (req, res) => {
   try {
@@ -40,7 +46,7 @@ const registerUser = async (req, res) => {
 
     res.status(201).json({
       message: "Account created successfully",
-      user
+      user: withoutPassword(user)
     });
   } catch (error) {
     console.log("REGISTER ERROR:", error);
@@ -81,7 +87,7 @@ const loginUser = async (req, res) => {
         id: user._id,
         role: user.role
       },
-      "secretkey",
+      process.env.JWT_SECRET,
       {
         expiresIn: "1d"
       }
@@ -90,7 +96,7 @@ const loginUser = async (req, res) => {
     res.status(200).json({
       message: "Login successful",
       token,
-      user
+      user: withoutPassword(user)
     });
   } catch (error) {
     console.log("LOGIN ERROR:", error);
@@ -170,8 +176,8 @@ const updateUserRole = async (req, res) => {
       await User.findByIdAndUpdate(
         req.params.id,
         { role },
-        { new: true }
-      );
+        { new: true, runValidators: true }
+      ).select("-password");
 
     res.status(200).json(updatedUser);
   } catch (error) {

@@ -1,3 +1,4 @@
+const { ownerFilter } = require("../middlewares/auth");
 const HealthcareRequest = require("../models/HealthcareRequest");
 
 const createHealthcareRequest = async (req, res) => {
@@ -34,7 +35,7 @@ const createHealthcareRequest = async (req, res) => {
 
 const getHealthcareRequests = async (req, res) => {
   try {
-    const requests = await HealthcareRequest.find().sort({ createdAt: -1 });
+    const requests = await HealthcareRequest.find(ownerFilter(req)).sort({ createdAt: -1 });
     res.status(200).json(requests);
   } catch (error) {
     console.error("HEALTHCARE GET ERROR:", error.message);

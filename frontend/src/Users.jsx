@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Navbar from "./Navbar";
 import toast from "react-hot-toast";
+import { authHeaders } from "./authSetup";
 
 function Users() {
   const user = JSON.parse(localStorage.getItem("user"));
@@ -21,8 +22,13 @@ function Users() {
   }, []);
 
   const fetchUsers = () => {
-  fetch("https://congolese-community-platform.onrender.com/api/users")
-      .then((res) => res.json())
+  fetch("https://congolese-community-platform.onrender.com/api/users", {
+    headers: authHeaders()
+  })
+      .then((res) => {
+        if (!res.ok) throw new Error("Could not load users");
+        return res.json();
+      })
       .then((data) => {
         console.log("USERS DATA:", data);
         setUsers(data);
@@ -38,11 +44,13 @@ function Users() {
       const response = await fetch(
         `https://congolese-community-platform.onrender.com/api/users/${id}`,
         {
-          method: "DELETE"
+          method: "DELETE",
+          headers: authHeaders()
         }
       );
 
       const data = await response.json();
+      if (!response.ok) throw new Error(data.message);
 
       toast.success(data.message);
 
@@ -56,17 +64,19 @@ function Users() {
   const updateRole = async (id, role) => {
     try {
       const response = await fetch(
-       "https://congolese-community-platform.onrender.com/api/auth/users/${id}/role",
+       `https://congolese-community-platform.onrender.com/api/auth/users/${id}/role`,
         {
           method: "PUT",
           headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            ...authHeaders()
           },
           body: JSON.stringify({ role })
         }
       );
 
       const updatedUser = await response.json();
+      if (!response.ok) throw new Error(updatedUser.message);
 
       setUsers(
         users.map((user) =>

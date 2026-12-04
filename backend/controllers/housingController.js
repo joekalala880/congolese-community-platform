@@ -1,3 +1,4 @@
+const { ownerFilter } = require("../middlewares/auth");
 const HousingRequest = require("../models/HousingRequest");
 
 const createHousingRequest = async (req, res) => {
@@ -36,7 +37,7 @@ const createHousingRequest = async (req, res) => {
 
 const getHousingRequests = async (req, res) => {
   try {
-    const requests = await HousingRequest.find().sort({ createdAt: -1 });
+    const requests = await HousingRequest.find(ownerFilter(req)).sort({ createdAt: -1 });
     res.status(200).json(requests);
   } catch (error) {
     console.error("HOUSING GET ERROR:", error.message);

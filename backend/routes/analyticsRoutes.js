@@ -5,9 +5,11 @@ const FoodRequest = require("../models/FoodRequest");
 const HealthcareRequest = require("../models/HealthcareRequest");
 const ImmigrationRequest = require("../models/ImmigrationRequest");
 
+const { requireAuth, requireAdmin } = require("../middlewares/auth");
+
 const router = express.Router();
 
-router.get("/summary", async (req, res) => {
+router.get("/summary", requireAuth, requireAdmin, async (req, res) => {
   try {
     const totalUsers = await User.countDocuments();
     const housingRequests = await HousingRequest.countDocuments();

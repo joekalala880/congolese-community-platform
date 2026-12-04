@@ -1,4 +1,9 @@
 require("dotenv").config();
+
+if (!process.env.JWT_SECRET) {
+  console.error("JWT_SECRET is not set. Add it to the environment before starting the server.");
+  process.exit(1);
+}
 const mongoose = require("mongoose");
 
 const express = require("express");

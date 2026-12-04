@@ -30,6 +30,7 @@ import Donate from "./Donate";
 import Stories from "./Stories";
 
 import "./index.css";
+import "./authSetup";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

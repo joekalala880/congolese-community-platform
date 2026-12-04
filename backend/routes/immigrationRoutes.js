@@ -7,15 +7,23 @@ const {
   updateImmigrationRequestStatus
 } = require("../controllers/immigrationController");
 
+const ImmigrationRequest = require("../models/ImmigrationRequest");
+const {
+  requireAuth,
+  requireAdmin,
+  setOwnerFromToken,
+  requireOwnerOrAdmin
+} = require("../middlewares/auth");
+
 const router = express.Router();
 
 router.get("/test", (req, res) => {
   res.send("Immigration route works");
 });
 
-router.post("/request", createImmigrationRequest);
-router.get("/requests", getImmigrationRequests);
-router.delete("/request/:id", deleteImmigrationRequest);
-router.put("/request/:id", updateImmigrationRequestStatus);
+router.post("/request", requireAuth, setOwnerFromToken, createImmigrationRequest);
+router.get("/requests", requireAuth, getImmigrationRequests);
+router.delete("/request/:id", requireAuth, requireOwnerOrAdmin(ImmigrationRequest), deleteImmigrationRequest);
+router.put("/request/:id", requireAuth, requireAdmin, updateImmigrationRequestStatus);
 
 module.exports = router;
