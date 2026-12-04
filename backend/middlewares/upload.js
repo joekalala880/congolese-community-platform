@@ -12,8 +12,9 @@ const storage = new CloudinaryStorage({
       folder: "congolese-community-uploads",
       resource_type: rawFiles.includes(ext) ? "raw" : "image",
       format: ext,
-      type: "upload",
-      access_mode: "public",
+      // "authenticated" files can only be opened with a signed link
+      // from our API, not by anyone who has the address.
+      type: "authenticated",
     };
   },
 });

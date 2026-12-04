@@ -1,6 +1,5 @@
 const express = require("express");
 const upload = require("../middlewares/upload");
-const cloudinary = require("../config/cloudinary");
 
 const { requireAuth } = require("../middlewares/auth");
 
@@ -33,23 +32,7 @@ router.post("/", requireAuth, (req, res) => {
   });
 });
 
-router.get("/file/:folder/:fileId", async (req, res) => {
-  try {
-    const publicId = `${req.params.folder}/${req.params.fileId}`;
-    
-const fileUrl = cloudinary.url(publicId, {
-  resource_type: "raw",
-  type: "upload",
-  sign_url: true,
-});
-
-    return res.redirect(fileUrl);
-  } catch (error) {
-    console.error("FILE DOWNLOAD ERROR:", error.message);
-    return res.status(500).json({
-      message: error.message || "Failed to open file"
-    });
-  }
-});
+// Files are opened with GET /api/<service>/request/:id/file,
+// which checks who is asking first.
 
 module.exports = router;

@@ -14,6 +14,7 @@ const {
   setOwnerFromToken,
   requireOwnerOrAdmin
 } = require("../middlewares/auth");
+const { sendFileLink } = require("../utils/cloudinaryFiles");
 
 const router = express.Router();
 
@@ -23,6 +24,7 @@ router.get("/test", (req, res) => {
 
 router.post("/request", requireAuth, setOwnerFromToken, createImmigrationRequest);
 router.get("/requests", requireAuth, getImmigrationRequests);
+router.get("/request/:id/file", requireAuth, requireOwnerOrAdmin(ImmigrationRequest), sendFileLink(ImmigrationRequest));
 router.delete("/request/:id", requireAuth, requireOwnerOrAdmin(ImmigrationRequest), deleteImmigrationRequest);
 router.put("/request/:id", requireAuth, requireAdmin, updateImmigrationRequestStatus);
 

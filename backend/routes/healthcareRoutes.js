@@ -14,6 +14,7 @@ const {
   setOwnerFromToken,
   requireOwnerOrAdmin
 } = require("../middlewares/auth");
+const { sendFileLink } = require("../utils/cloudinaryFiles");
 
 const router = express.Router();
 
@@ -25,6 +26,7 @@ router.post("/request", requireAuth, setOwnerFromToken, createHealthcareRequest)
 
 router.get("/requests", requireAuth, getHealthcareRequests);
 
+router.get("/request/:id/file", requireAuth, requireOwnerOrAdmin(HealthcareRequest), sendFileLink(HealthcareRequest));
 router.delete("/request/:id", requireAuth, requireOwnerOrAdmin(HealthcareRequest), deleteHealthcareRequest);
 
 router.put("/request/:id", requireAuth, requireAdmin, resolveHealthcareRequest);

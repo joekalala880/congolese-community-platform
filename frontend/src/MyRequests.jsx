@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import Navbar from "./Navbar";
+import ViewDocument from "./ViewDocument";
 
 const API_URL = "https://congolese-community-platform.onrender.com";
 
@@ -321,17 +322,10 @@ function MyRequests() {
                 {request.fileUrl && (
                   <p>
                     <strong>Uploaded File:</strong>{" "}
-                    <a
-                      href={request.fileUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{
-                        color: "#2563eb",
-                        fontWeight: "bold",
-                      }}
-                    >
-                      View Document
-                    </a>
+                    <ViewDocument
+                      service={request.service.toLowerCase()}
+                      requestId={request._id}
+                    />
                   </p>
                 )}
 

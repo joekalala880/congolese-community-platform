@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import Navbar from "./Navbar";
+import ViewDocument from "./ViewDocument";
 import toast from "react-hot-toast";
 
 const API_URL = "https://congolese-community-platform.onrender.com";
@@ -88,20 +89,13 @@ function Admin() {
     }
   };
 
-  const UploadedFile = ({ request }) => {
+  const UploadedFile = ({ request, service }) => {
     if (!request?.fileUrl) return null;
 
     return (
       <p>
         <strong>Uploaded File:</strong>{" "}
-        <a
-          href={request.fileUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{ color: "#2563eb", fontWeight: "bold" }}
-        >
-          View Document
-        </a>
+        <ViewDocument service={service} requestId={request._id} />
       </p>
     );
   };
@@ -236,7 +230,7 @@ function RequestSection({
               </p>
             ))}
 
-            <UploadedFile request={request} />
+            <UploadedFile request={request} service={type} />
 
             {request.status !== "Resolved" && (
               <button

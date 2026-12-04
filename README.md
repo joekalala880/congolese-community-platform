@@ -18,7 +18,7 @@ I wanted to build something for a community I'm actually part of, with one place
 - Backend: Node.js and Express, with a separate route and controller for each service (`housing`, `food`, `healthcare`, `immigration`, `stories`, `auth`, `users`, `upload`, `analytics`). Deployed on Render.
 - Database: MongoDB with Mongoose. Each kind of request has its own model.
 - Login: passwords are hashed with bcrypt. Logging in gives you a JWT, and the frontend sends it with every request.
-- Uploads: files go to Cloudinary through multer. Only PDF, Word and image files are allowed.
+- Uploads: files go to Cloudinary through multer as private ("authenticated") files. Only PDF, Word and image files are allowed. To open a file, the app asks the API, which checks that you own the request or are an admin and gives back a download link that works for 5 minutes.
 
 ## What I worked on
 
@@ -34,12 +34,12 @@ I wrote this project myself. It has about 150 commits, from the first version in
   - users only see and delete their own requests
   - the owner of a request or story comes from the token, not from what the browser sends
   - the password hash is never sent back
+  - uploaded documents are private files now, instead of public links anyone could open
 
   We tested it with 44 checks against a local database.
 
 ## Known limitations
 
-- Uploaded files are stored as public files on Cloudinary, so anyone with the link can open them. For immigration documents that's not OK. They should be private and served through the API.
 - "Forgot password" only checks that the email exists. It doesn't send a reset email yet.
 - The navbar shows the admin links even when you aren't logged in (the pages themselves send you back to the dashboard).
 - The API address is written directly in each page instead of one config file.
