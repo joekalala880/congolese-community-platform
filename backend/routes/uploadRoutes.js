@@ -1,34 +1,34 @@
 const express = require("express");
-const upload = require("../middlewares/upload");
-
+const { upload, uploadToCloudinary } = require("../middlewares/upload");
 const { requireAuth } = require("../middlewares/auth");
 
 const router = express.Router();
 
 router.post("/", requireAuth, (req, res) => {
-  upload.single("file")(req, res, function (error) {
+  upload.single("file")(req, res, async (error) => {
     if (error) {
-      console.error("UPLOAD ERROR:", error.message);
-      return res.status(500).json({
-        message: error.message || "File upload failed"
+      const tooBig = error.code === "LIMIT_FILE_SIZE";
+      return res.status(400).json({
+        message: tooBig ? "The file is too big (10 MB max)" : error.message || "File upload failed"
       });
     }
 
     if (!req.file) {
-      return res.status(400).json({
-        message: "No file uploaded"
-      });
+      return res.status(400).json({ message: "No file uploaded" });
     }
 
-    console.log("FILE UPLOADED:", req.file.path);
-    console.log("PUBLIC ID:", req.file.filename);
-
-    res.status(200).json({
-      message: "File uploaded successfully",
-      fileUrl: req.file.path,
-      fileName: req.file.originalname,
-      filePublicId: req.file.filename
-    });
+    try {
+      const result = await uploadToCloudinary(req.file);
+      res.status(200).json({
+        message: "File uploaded successfully",
+        fileUrl: result.secure_url,
+        fileName: req.file.originalname,
+        filePublicId: result.public_id
+      });
+    } catch (uploadError) {
+      console.error("UPLOAD ERROR:", uploadError.message);
+      res.status(500).json({ message: "File upload failed" });
+    }
   });
 });
 
